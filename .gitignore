@@ -1,0 +1,28 @@
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+
+# data, caches and results (not distributed)
+cache/
+ref/
+data/
+UKB_drug_ADR/
+FinnGen_drug_ADR/
+BBJ_drug_ADR/
+ThreeCohort/
+DrugTarget_expanded/
+Metabolite_signature/
+Final_MVMR/
+Robustness/
+Manuscript_figures/
+Manuscript_tables/
+*.xlsx
+*.csv
+*.tsv
+*.gz
+*.rds
+*.log
+*_PRIVATE*
+.DS_Store

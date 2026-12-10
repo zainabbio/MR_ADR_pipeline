@@ -1,0 +1,8 @@
+options(repos = c(CRAN = "https://cloud.r-project.org", MRCIEU = "https://mrcieu.r-universe.dev"))
+cran <- c("data.table", "ggplot2", "patchwork", "ggrepel", "scales", "openxlsx", "R.utils", "remotes")
+for (p in cran) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+if (!requireNamespace("ieugwasr", quietly = TRUE)) install.packages("ieugwasr")
+if (!requireNamespace("TwoSampleMR", quietly = TRUE)) install.packages("TwoSampleMR")
+if (!requireNamespace("plinkbinr", quietly = TRUE)) install.packages("plinkbinr")
+if (!requireNamespace("MRPRESSO", quietly = TRUE)) remotes::install_github("rondolab/MR-PRESSO")
+message("All packages installed.")
