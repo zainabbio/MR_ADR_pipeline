@@ -403,4 +403,4 @@ if (length(ovf)) {
                      R2 = round(R2_med_on_ind, 2), condF = round(condF_drug_overlap, 1),
                      OR_adj, OR_excl_ind, p_int = signif(p_interaction, 2), p_ind = signif(p_ind_to_ADR, 2))])
 }
-say("\nDone. Send Claude: UKB_OVERVIEW_all_pairs.tsv (in %s)", out_dir)
+say("\nDone. Overview written: UKB_OVERVIEW_all_pairs.tsv (in %s)", out_dir)
