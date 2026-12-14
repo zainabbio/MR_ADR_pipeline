@@ -1,18 +1,3 @@
-# =============================================================================
-#  UK BIOBANK INDICATION-LIABILITY AUDIT  -  the 17 FDR-significant pairs
-#  Project: /Users/zjan/Documents/MR_ADR_pipeline
-#
-#  HOW TO RUN (always this way):
-#     source("/Users/zjan/Documents/MR_ADR_pipeline/ukb_indication_audit_run.R")
-#
-#  Needs: your OpenGWAS token in ~/.Renviron (OPENGWAS_JWT=...), valid until ~28 Dec 2026,
-#         and the local LD reference in <project>/ld_ref/EUR.* (already downloaded).
-#  Data are fetched from the OpenGWAS API (no large downloads). Clumping is local.
-#  Results: <project>/indication_audit/UKB_<pair>_*.tsv and UKB_OVERVIEW_all_pairs.tsv
-#  Finished pairs are skipped on re-run (delete their _overview.tsv to re-run).
-# =============================================================================
-
-# ============================== SETTINGS =====================================
 proj <- "/Users/zjan/Documents/MR_ADR_pipeline"
 LD_REF_BFILE <- file.path(proj, "ld_ref", "EUR")
 
@@ -88,10 +73,8 @@ SKIP_DONE <- TRUE
 P_MAIN <- 5e-8; P_FALLBACK <- 5e-6; MIN_SNPS <- 5; MIN_F <- 10
 CLUMP_KB <- 10000; CLUMP_R2 <- 0.001
 N_NULL_SNPS <- 5000  # random variants used to estimate the sample-overlap correlation
-# =============================================================================
 
 
-# ------------------------------- packages ------------------------------------
 options(timeout = 3600)
 for (p in c("data.table", "remotes", "bigsnpr"))
   if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
@@ -106,7 +89,6 @@ out_dir <- file.path(proj, "indication_audit"); dir.create(out_dir, showWarnings
 if (Sys.getenv("OPENGWAS_JWT") == "") stop("OpenGWAS token not found. Add OPENGWAS_JWT to ~/.Renviron and restart R.")
 if (!file.exists(paste0(LD_REF_BFILE, ".bed"))) stop("LD reference not found at ", LD_REF_BFILE)
 
-# ------------------------------- API helpers ---------------------------------
 retry <- function(expr_fun, tries = 4) {
   for (k in seq_len(tries)) {
     r <- tryCatch(expr_fun(), error = function(e) e)
@@ -163,7 +145,6 @@ assoc <- function(rsids, id) {
   have[rsid %in% rsids]
 }
 
-# --------------------------------- clumping ----------------------------------
 BIM <- fread(paste0(LD_REF_BFILE, ".bim"), header = FALSE,
              col.names = c("chr", "rsid", "cm", "pos", "a1", "a2"))
 clump_local <- function(rsid, pval) {
@@ -198,7 +179,6 @@ instruments <- function(id) {
   assign(id, res, envir = INST_CACHE); res
 }
 
-# ------------------------------- harmonising ---------------------------------
 to_logodds <- function(dt, K) { dt[, `:=`(beta = beta / (K * (1 - K)), se = se / (K * (1 - K)))]; dt }
 
 align <- function(ref, x) {
@@ -209,7 +189,6 @@ align <- function(ref, x) {
   m[, .(rsid, beta, se, p)]
 }
 
-# ------------------------------ statistics -----------------------------------
 in_mhc <- function(chr, pos) chr == 6 & pos > 25e6 & pos < 34e6
 ivw <- function(b_out, se_out, b_exp) {
   if (length(b_out) < 3) return(c(b = NA, se = NA, p = NA))
@@ -303,7 +282,6 @@ overlap_rho <- function(id1, id2, K1 = NULL, K2 = NULL) {
   assign(k, r, envir = RHO_CACHE); r
 }
 
-# =============================== MAIN LOOP ===================================
 ci <- function(b, se) sprintf("%.2f (%.2f-%.2f)", exp(b), exp(b - 1.96 * se), exp(b + 1.96 * se))
 
 for (pp in PAIRS17) {
@@ -393,7 +371,6 @@ for (pp in PAIRS17) {
   }
 }
 
-# ------------------------------- overview ------------------------------------
 ovf <- list.files(out_dir, pattern = "^UKB_.*_overview\\.tsv$", full.names = TRUE)
 if (length(ovf)) {
   overview <- rbindlist(lapply(ovf, fread), fill = TRUE)

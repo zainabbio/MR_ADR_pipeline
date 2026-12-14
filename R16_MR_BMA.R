@@ -1,20 +1,3 @@
-# R16_MR_BMA.R
-# Bayesian model averaging over competing exposures.
-#
-# For a drug-ADR pair audited against more than one candidate indication, the
-# medication-use instruments are shared across the indication models. This
-# script assembles those instruments into a single exposure matrix and uses
-# MR-BMA to score every subset of {medication use, indication 1, ...} against
-# the adverse reaction, so that attribution is not conditioned on one
-# indication at a time. Model fit is assessed by Cochran's Q and influence by
-# Cook's distance.
-#
-# Requires the MR-BMA source scripts (Zuber et al., Nat Commun 2020) in MR_BMA/.
-#
-# Inputs : indication_audit/*_per_SNP.tsv  (written by R14)
-# Outputs: indication_audit/MRBMA_<stem>.tsv
-#          indication_audit/MRBMA_diagnostics.tsv
-
 library(data.table)
 
 source(file.path("MR_BMA", "summary_mvMR_BF.R"))
@@ -24,7 +7,6 @@ AUDIT_DIR  <- file.path("indication_audit")
 PRIOR_PROB <- 0.25
 MAX_ITER   <- 10000
 
-# ---------------------------------------------------------------- helpers ----
 
 build_matrix <- function(stem, indications) {
   files <- file.path(AUDIT_DIR, paste0(stem, "_", indications, "_per_SNP.tsv"))
@@ -85,7 +67,6 @@ run_bma <- function(stem, indications, outcome, drop_variants = character(0)) {
        diagnostics = cbind(stem = stem, diagnostics(m, bX, bY, exposures)))
 }
 
-# ------------------------------------------------------------------- run ----
 
 runs <- list(
   list(stem = "UKB_Atorvastatin_chole_ukb559",

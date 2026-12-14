@@ -1,17 +1,3 @@
-# R15_clustered_MR.R
-# Clustered Mendelian randomization of the medication-use instrument sets.
-#
-# For every drug-ADR-indication combination audited in R14, the instruments are
-# partitioned by MR-Clust into substantive clusters, a null cluster centred on
-# zero, and a junk cluster of dispersed outliers. Instrument contamination is
-# quantified as the change in the inverse-variance weighted estimate when the
-# junk-cluster variants are removed.
-#
-# Inputs : indication_audit/*_per_SNP.tsv  (written by R14)
-# Outputs: indication_audit/MRCLUST_all_pairs_summary.tsv
-#          indication_audit/CONTAMINATION_table.tsv
-#          indication_audit/<pair>_mrclust.tsv
-
 library(data.table)
 library(mrclust)
 
@@ -20,7 +6,6 @@ PROB      <- 0.80   # minimum inclusion probability for cluster membership
 MIN_CLUST <- 4      # minimum variants for a cluster to be reported
 MIN_SNP   <- 10     # minimum instruments for clustering to be attempted
 
-# ---------------------------------------------------------------- helpers ----
 
 ivw_or <- function(d) {
   if (nrow(d) < 3) return(NA_real_)
@@ -47,7 +32,6 @@ cluster_pair <- function(d) {
               obs_names = d$rsid)
 }
 
-# ------------------------------------------------------------------- run ----
 
 files <- list.files(AUDIT_DIR, pattern = "_per_SNP\\.tsv$")
 message(length(files), " audited combinations")
@@ -85,7 +69,6 @@ summ <- rbindlist(lapply(files, function(f) {
 fwrite(summ, file.path(AUDIT_DIR, "MRCLUST_all_pairs_summary.tsv"), sep = "\t")
 print(summ[, .N, by = status])
 
-# ---------------------------------------------------- contamination table ----
 
 contam <- rbindlist(lapply(files, function(f) {
   pair <- sub("_per_SNP\\.tsv$", "", f)

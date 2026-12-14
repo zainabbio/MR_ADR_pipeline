@@ -1,17 +1,3 @@
-# =============================================================================
-#  INDICATION-LIABILITY AUDIT  -  all FinnGen pairs + drug-specificity control
-#  Project: /Users/zjan/Documents/MR_ADR_pipeline
-#
-#  HOW TO RUN (always this way - do NOT paste the code or use Cmd+Enter):
-#     source("/Users/zjan/Documents/MR_ADR_pipeline/indication_audit_run.R")
-#
-#  First run only: downloads the 1000 Genomes EUR LD reference (~1 GB) into
-#  <project>/ld_ref and installs PLINK, so clumping runs on your Mac.
-#  Results: <project>/indication_audit/<pair>_*.tsv  (one set of files per pair;
-#  re-running a pair overwrites only that pair's files).
-# =============================================================================
-
-# ============================== SETTINGS =====================================
 proj      <- "/Users/zjan/Documents/MR_ADR_pipeline"
 data_dirs <- c(proj, "~/Downloads/MR_ADR_pipeline", "~/Downloads")
 
@@ -85,10 +71,8 @@ RUN_SPECIFICITY <- FALSE   # already done in the first run; set TRUE to redo
 # Instrument rules (same as the manuscript)
 P_MAIN <- 5e-8; P_FALLBACK <- 5e-6; MIN_SNPS <- 5; MIN_F <- 10
 CLUMP_KB <- 10000; CLUMP_R2 <- 0.001
-# =============================================================================
 
 
-# ------------------------------- packages ------------------------------------
 options(timeout = 3600)
 for (p in c("data.table", "R.utils", "remotes"))
   if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
@@ -104,7 +88,6 @@ say <- function(...) cat(sprintf(...), "\n")
 out_dir <- file.path(proj, "indication_audit")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-# ------------------------- local LD reference + PLINK ------------------------
 ref_dir <- file.path(proj, "ld_ref")
 LD_REF_BFILE <- file.path(ref_dir, "EUR")
 PLINK <- NULL
@@ -125,7 +108,6 @@ ld_ok <- tryCatch({ setup_ld(); file.exists(paste0(LD_REF_BFILE, ".bed")) },
                   error = function(e) { say("LD reference setup failed: %s", conditionMessage(e)); FALSE })
 say("LD reference: %s", if (ld_ok) paste("local,", LD_REF_BFILE) else "NOT available - will try OpenGWAS server")
 
-# ------------------------------ file finding ---------------------------------
 search_dirs <- unique(path.expand(data_dirs[dir.exists(path.expand(data_dirs))]))
 ALL_FILES <- unique(unlist(lapply(search_dirs, list.files, recursive = TRUE, full.names = TRUE,
                                   pattern = "\\.(gz|tsv|txt|bgz)$", ignore.case = TRUE)))
@@ -142,7 +124,6 @@ get_counts <- function(f) {
   COUNTS[[ph]]
 }
 
-# ------------------------------ reading GWAS ---------------------------------
 COLS <- list(chr = c("#chrom", "chrom", "chr", "chromosome", "#chr"),
              pos = c("pos", "position", "bp", "base_pair_location", "pos_b38"),
              rsid = c("rsids", "rsid", "snp", "rs_id", "variant_id"),
@@ -186,7 +167,6 @@ align_to <- function(ref, x) {
   m[, .(key, beta, se, p)]
 }
 
-# ------------------------------ instruments ----------------------------------
 prune_distance <- function(x, kb = 1000) {
   x <- x[order(p)]; keep <- logical(nrow(x))
   for (i in seq_len(nrow(x)))
@@ -258,7 +238,6 @@ select_instruments <- function(g, f) {
   cl
 }
 
-# ------------------------------ statistics -----------------------------------
 in_mhc <- function(chr, pos) chr == 6 & pos > 25e6 & pos < 34e6
 
 ivw <- function(b_out, se_out, b_exp) {
@@ -345,7 +324,6 @@ conditional_F <- function(dm, rho) {
              b_ind_adj = est[2, 1], se_ind_adj = est[2, 2], p_ind_adj = est[2, 4])
 }
 
-# =============================== MAIN LOOP ===================================
 pairs_to_run <- if (is.null(RUN_ONLY)) PAIRS else Filter(function(p) p$label %in% RUN_ONLY, PAIRS)
 
 for (pr in pairs_to_run) {
@@ -439,7 +417,6 @@ for (pr in pairs_to_run) {
   }, error = function(e) { say("  ERROR in %s: %s", lab, conditionMessage(e)); NULL })
 }
 
-# ------------------------- drug-specificity control --------------------------
 if (RUN_SPECIFICITY) {
   say("\n==================== DRUG-SPECIFICITY CONTROL ====================")
   spec_file <- file.path(out_dir, "SPECIFICITY_drug_by_ADR.tsv")
@@ -481,7 +458,6 @@ if (RUN_SPECIFICITY) {
   }
 }
 
-# ------------------------------- overview ------------------------------------
 ovf <- list.files(out_dir, pattern = "_overview\\.tsv$", full.names = TRUE)
 if (length(ovf)) {
   overview <- rbindlist(lapply(ovf, fread), fill = TRUE)
@@ -493,4 +469,3 @@ if (length(ovf)) {
                      OR_ind_to_ADR, p_ind = signif(p_ind_to_ADR, 2))])
 }
 say("\nDone. Results are in %s", out_dir)
-say("Send Claude: OVERVIEW_all_pairs.tsv and SPECIFICITY_drug_by_ADR.tsv")
